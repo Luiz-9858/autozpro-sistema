@@ -86,10 +86,11 @@ export default function ProductCarousel({
     );
   };
 
+  // Badge fica no canto ESQUERDO, para não disputar com o coração (direita)
   const renderBadge = (product: CarouselProduct) => {
     if (product.discount && product.discount > 0) {
       return (
-        <div className='absolute top-2 right-2 animate-fade-in'>
+        <div className='absolute top-2 left-2 animate-fade-in'>
           <span className='bg-red-600 text-white text-xs font-bold px-2 py-1 rounded transform group-hover:scale-110 transition-transform duration-300'>
             -{product.discount}%
           </span>
@@ -99,7 +100,7 @@ export default function ProductCarousel({
 
     if (product.totalSold && product.totalSold > 0) {
       return (
-        <div className='absolute top-2 right-2 animate-fade-in'>
+        <div className='absolute top-2 left-2 animate-fade-in'>
           <span className='bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded transform group-hover:scale-110 transition-transform duration-300'>
             🔥 {product.totalSold}
           </span>
@@ -109,7 +110,7 @@ export default function ProductCarousel({
 
     if (product.averageRating && product.averageRating >= 4.5) {
       return (
-        <div className='absolute top-2 right-2 animate-fade-in'>
+        <div className='absolute top-2 left-2 animate-fade-in'>
           <span className='bg-yellow-600 text-white text-xs font-bold px-2 py-1 rounded transform group-hover:scale-110 transition-transform duration-300'>
             ⭐ {product.averageRating}
           </span>
@@ -195,10 +196,10 @@ export default function ProductCarousel({
           <Link
             key={product.id}
             to={`/products/${product.id}`}
-            className='group bg-white rounded-lg shadow hover:shadow-2xl transition-all duration-300 overflow-hidden transform hover:scale-103'
+            className='group bg-white rounded-lg shadow hover:shadow-2xl transition-all duration-300 overflow-hidden'
             style={{ animationDelay: `${index * 50}ms` }}
           >
-            {/* Imagem */}
+            {/* Imagem (relative é obrigatório para o coração ficar sobre a foto) */}
             <div className='relative bg-gray-100 overflow-hidden h-40 md:h-48'>
               <img
                 src={
@@ -211,10 +212,10 @@ export default function ProductCarousel({
                 className='w-full h-full object-cover group-hover:scale-110 transition-transform duration-500'
               />
 
-              {/* Badge */}
+              {/* Badge (esquerda) */}
               {renderBadge(product)}
 
-              {/* Estoque */}
+              {/* Estoque esgotado */}
               {product.stock === 0 && (
                 <div className='absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-sm'>
                   <span className='bg-gray-900 text-white px-2 py-1 rounded text-xs font-bold'>
@@ -223,7 +224,7 @@ export default function ProductCarousel({
                 </div>
               )}
 
-              {/* Coração NO CANTO SUPERIOR DIREITO */}
+              {/* Coração (direita, único) */}
               <div className='absolute top-3 right-3 z-20'>
                 <FavoriteButton
                   productId={product.id}
@@ -247,7 +248,7 @@ export default function ProductCarousel({
 
               {/* Rating */}
               {product.averageRating !== undefined && (
-                <div className='flex items-center gap-1 mb-2 group-hover:scale-110 transform transition-transform duration-300 origin-left'>
+                <div className='flex items-center gap-1 mb-2'>
                   {renderStars(product.averageRating)}
                   <span className='text-xs text-gray-600'>
                     ({product.totalReviews || 0})
@@ -259,37 +260,31 @@ export default function ProductCarousel({
               <div className='mb-3'>
                 {product.salePrice ? (
                   <>
-                    <p className='text-xs text-gray-500 line-through group-hover:text-gray-400 transition-colors duration-300'>
+                    <p className='text-xs text-gray-500 line-through'>
                       R$ {product.price.toFixed(2)}
                     </p>
-                    <p className='text-lg font-bold text-primary group-hover:text-red-700 transition-colors duration-300'>
+                    <p className='text-lg font-bold text-primary'>
                       R$ {product.salePrice.toFixed(2)}
                     </p>
                   </>
                 ) : (
-                  <p className='text-lg font-bold text-gray-900 group-hover:text-primary transition-colors duration-300'>
+                  <p className='text-lg font-bold text-gray-900'>
                     R$ {product.price.toFixed(2)}
                   </p>
                 )}
               </div>
 
-              {/* Botão Favoritar */}
-              <div className='mb-3'>
-                <FavoriteButton
-                  productId={product.id}
-                  variant='icon'
-                  size='md'
-                />
-              </div>
-
-              {/* Botão */}
-              <button
-                disabled={product.stock === 0}
-                className='w-full bg-primary text-white py-2 rounded text-sm font-medium hover:bg-red-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed transform active:scale-95 hover:shadow-lg'
+              {/* Botão Comprar (div, não button, porque está dentro do Link) */}
+              <div
+                className={`w-full text-center py-2 rounded text-sm font-medium transition-all duration-300 ${
+                  product.stock === 0
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-primary text-white group-hover:bg-red-700'
+                }`}
               >
                 <i className='fas fa-shopping-cart mr-1'></i>
                 Comprar
-              </button>
+              </div>
             </div>
           </Link>
         ))}
